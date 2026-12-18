@@ -11,7 +11,6 @@ data/raw/
 data/processed/
 
 # Model checkpoints & weights
-/models/
 *.pt
 *.pth
 *.h5
@@ -19,11 +18,21 @@ data/processed/
 *.onnx
 *.pkl
 *.joblib
+/models/*
+!/models/efficientnet_b0/
+/models/efficientnet_b0/*
+!/models/efficientnet_b0/best_model.pth
+!/models/mobilenetv2/
+/models/mobilenetv2/*
+!/models/mobilenetv2/best_model.pth
 
-# Archives & OS/IDE files
+# Archives, secrets & OS/IDE files
 *.zip
 *.tar.gz
 data/kaggle_dataset/
+kaggle.json
+access_token
+.env
 .DS_Store
 Thumbs.db
 .vscode/

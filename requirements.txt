@@ -1,29 +1,7 @@
-# Core & Data Engineering
-numpy
-pandas
-pillow
-opencv-python
-imagehash
-tqdm
-pyyaml
-
-# ML Baseline (HOG + SVM)
-scikit-learn
-scikit-image
-joblib
-
-# Deep Learning (PyTorch & Vision Models)
+streamlit
 torch
 torchvision
-timm
-
-# Visualization & Evaluation
+pillow
+numpy
 matplotlib
-seaborn
-
-# Demo Application
-streamlit
-
-# Notebooks
-jupyter
-ipykernel
+opencv-python-headless

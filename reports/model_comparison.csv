@@ -1,0 +1,6 @@
+model_key,model,params,size_mb,best_epoch,val_macro_f1,test_accuracy,test_macro_f1,fire_truck_f1,fire_truck_recall,truck_f1,truck_recall
+hog_svm,HOG + LinearSVC,,0.14,,0.5489,0.5581,0.537,0.3566,0.375,0.3295,0.2667
+custom_cnn,Custom CNN,390695.0,1.5,8.0,0.5981,0.6179,0.6184,0.6351,0.6912,0.4286,0.3667
+mobilenetv2,MobileNetV2,2232839.0,8.75,2.0,0.9171,0.914,0.9082,0.835,0.9118,0.8477,0.8037
+efficientnet_b0,EfficientNet-B0,4016515.0,15.61,14.0,0.9455,0.9459,0.9426,0.903,0.8897,0.8893,0.8778
+vit,ViT-B/16,85804039.0,327.37,11.0,0.9293,0.9248,0.9228,0.9064,0.8897,0.8438,0.8

@@ -1,7 +1,7 @@
 {
-  "id": "ngctnhong/vehicle-7cls-mobilenetv2",
-  "title": "Vehicle 7-Class MobileNetV2 Training",
-  "code_file": "05_transfer_learning_mobilenet.ipynb",
+  "id": "ngctnhong/vehicle-7-class-vit-experiment",
+  "title": "Vehicle 7-Class ViT Experiment",
+  "code_file": "07_vit_experiment.ipynb",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": true,
