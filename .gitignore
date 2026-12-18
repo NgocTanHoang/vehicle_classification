@@ -11,7 +11,7 @@ data/raw/
 data/processed/
 
 # Model checkpoints & weights
-models/
+/models/
 *.pt
 *.pth
 *.h5
