@@ -1,0 +1,6 @@
+﻿risk,severity,description,mitigation
+Offline augmentation leakage,High,"Some classes contain many aug_ images. If augmented images are randomly split into validation/test sets, model performance may be inflated.",Split original images first. Add augmented images only to the training set.
+Duplicate image leakage,High,Duplicate and near-duplicate images may appear across train/validation/test splits.,Remove same-class duplicate copies before creating the processed dataset.
+Class taxonomy overlap,Medium,Taxi visually and semantically overlaps with the car class.,Merge taxi into car during preprocessing.
+Moderate class imbalance,Medium,The original dataset has moderate class imbalance.,"Use stratified split, macro F1-score, and class-weighted loss if needed."
+Small file size images,Low,Some images have unusually small file sizes.,Review these images and remove them if they are visually poor.

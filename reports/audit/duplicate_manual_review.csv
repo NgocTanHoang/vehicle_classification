@@ -1,0 +1,3 @@
+﻿duplicate_type,class_name,file_path,reason
+phash_duplicate_cross_class,truck,d:\My_files\MonHoc\DL\Project_CK\vehicle-image-classification\data\raw\data_final\Xe tải nặng (Heavy Truck)\Xe tải nặng (Heavy Truck)_1113.jpg,Perceptual duplicate appears in multiple classes; possible label conflict
+phash_duplicate_cross_class,car,d:\My_files\MonHoc\DL\Project_CK\vehicle-image-classification\data\raw\data_final\Xe hơi (Car)\Xe hơi (Car)_3188.jpg,Perceptual duplicate appears in multiple classes; possible label conflict

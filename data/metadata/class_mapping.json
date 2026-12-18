@@ -1,0 +1,10 @@
+{
+    "bus": "bus",
+    "ambulance": "ambulance",
+    "fire_truck": "fire_truck",
+    "bicycle": "bicycle",
+    "car": "car",
+    "motorcycle": "motorcycle",
+    "truck": "truck",
+    "taxi": "car"
+}

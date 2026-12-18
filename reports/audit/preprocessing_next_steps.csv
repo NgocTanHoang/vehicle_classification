@@ -1,0 +1,9 @@
+﻿step_order,step,description
+1,Load audit reports,"Load image_metadata.csv, file_cleaning_recommendations.csv, and final_class_mapping.json."
+2,Filter invalid files,"Remove duplicate candidates, corrupted files, and reviewed small-size images."
+3,Merge classes,Map taxi into car using final_class_mapping.json.
+4,Separate original and augmented images,Detect files with aug_ prefix and prevent them from entering validation/test sets.
+5,Stratified split original images,Split original images into train/validation/test using the final class labels.
+6,Add augmented images to train only,Append valid augmented images only to the training set.
+7,Copy images to processed folder,"Create data/processed/train, data/processed/val, and data/processed/test."
+8,Export split report,Save split_distribution.csv and preprocessing_report.md.

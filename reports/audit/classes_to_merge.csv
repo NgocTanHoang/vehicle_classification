@@ -1,0 +1,2 @@
+﻿source_class,target_class,recommended_action,reason
+taxi,car,merge,Taxi is a sub-category of passenger car and overlaps visually with car.

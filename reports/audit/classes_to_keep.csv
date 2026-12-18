@@ -1,0 +1,8 @@
+﻿class_name,recommended_action,reason
+bus,keep,Class is visually and semantically suitable for vehicle classification.
+ambulance,keep,Class is visually and semantically suitable for vehicle classification.
+fire_truck,keep,Class is visually and semantically suitable for vehicle classification.
+bicycle,keep,Class is visually and semantically suitable for vehicle classification.
+car,keep,Class is visually and semantically suitable for vehicle classification.
+motorcycle,keep,Class is visually and semantically suitable for vehicle classification.
+truck,keep,Class is visually and semantically suitable for vehicle classification.
