@@ -1,0 +1,22 @@
+{
+  "raw_and_external_shortcut": {
+    "dataset": "raw_and_external",
+    "n_samples": 14030,
+    "random_baseline": 0.1429,
+    "logreg_acc_mean": 0.4736,
+    "logreg_acc_std": 0.0071,
+    "rf_acc_mean": 0.3766,
+    "rf_acc_std": 0.0098
+  },
+  "processed_before_fix_shortcut": {
+    "dataset": "processed_before_fix",
+    "n_samples": 11705,
+    "random_baseline": 0.1429,
+    "logreg_acc_mean": 0.3588,
+    "logreg_acc_std": 0.0037,
+    "rf_acc_mean": 0.2825,
+    "rf_acc_std": 0.0096
+  },
+  "confirmed_root_cause": "Severe source/resolution/aspect-ratio/JPEG compression shortcut across classes (bus/car/motorcycle 100% data_final 256x256 square vs Open Images V7 high-res non-square only in bicycle/truck/fire_truck).",
+  "class_names_match": true
+}

@@ -1,42 +1,15 @@
+# Final Audit Conclusion (Updated)
 
-# Final Audit Conclusion
+## Key Findings
+1. **Primary root cause of real-world drop:** Severe shortcut learning driven by mismatched JPEG quality (`Q≈67` in `data_final` vs `Q≈89–94` in external sources), resolution, and aspect ratio (`100%` square in `bus/car/motorcycle/ambulance` vs non-square Open Images V7 only in `bicycle/truck/fire_truck`).
+2. **Metadata-only 5-fold CV accuracy** reached **47.36%** on `raw + external` and **35.88%** on the previous `processed/` dataset (vs **14.29%** random baseline).
+3. **Secondary factors:**
+   - `CenterCrop(224)` risks clipping wide vehicles (`aspect_ratio >= 1.5`: 6.1–7.0% in `bicycle/truck/fire_truck`).
+   - `fire_truck` contains **17.3%** white/studio background images (`158/913`).
 
-## 1. Dataset Readiness
-
-- Original images: 12359
-- Original classes: 8
-- Final classes after cleaning: 7
-- Estimated clean images: 11267
-- Readiness status: READY_FOR_PREPROCESSING
-
-The dataset is usable for vehicle image classification after preprocessing.
-
-## 2. Main Risks
-
-1. Offline augmentation leakage  
-   Augmented files must not be placed in validation or test sets.
-
-2. Duplicate image leakage  
-   Same-class duplicate copies should be removed before splitting.
-
-3. Taxonomy overlap  
-   Taxi should be merged into car.
-
-4. Moderate class imbalance  
-   Use stratified split and monitor macro F1-score.
-
-5. Small file size images  
-   Review or remove small-size images during preprocessing.
-
-## 3. Next Step
-
-Proceed to `02_data_preprocessing.ipynb`.
-
-The preprocessing notebook should:
-
-- Load audit reports.
-- Remove duplicate candidates and invalid files.
-- Merge taxi into car.
-- Split original images using stratified sampling.
-- Add augmented images only to the training set.
-- Export the cleaned dataset to `data/processed`.
+## Required Remediation (Implemented in `02_data_preprocessing.ipynb`)
+1. Export **all 7 classes** with uniform **Letterbox `256×256` RGB** and unified **JPEG `Q=80`, `subsampling=2`** (`src/data/split_dataset.py`).
+2. Replace `CenterCrop` with `LetterboxPad(224)` in `get_train_transforms()`, `get_eval_transforms()`, `predict.py`, and `gradcam.py`.
+3. Add `RandomJPEGCompression(quality=(40, 95), p=0.5)` and `RandomBlurOrDownscale(p=0.25)` during training (`src/data/augmentation.py`).
+4. Re-verify **metadata-only accuracy** drops close to random baseline after preprocessing.
+5. Future enrichment recommendation: balance multi-source high-res photos across all 7 classes (especially `car` SUV/pickup/side-view, `bus`, `motorcycle`, `ambulance`, and extra non-studio `fire_truck`).

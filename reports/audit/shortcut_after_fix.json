@@ -1,0 +1,10 @@
+{
+  "random_baseline": 0.1429,
+  "logreg_acc_mean": 0.2057,
+  "logreg_acc_std": 0.0084,
+  "rf_acc_mean": 0.1689,
+  "rf_acc_std": 0.0082,
+  "export_img_size": 256,
+  "export_jpeg_quality": 80,
+  "letterbox": true
+}

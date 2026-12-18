@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 from torchvision.datasets import ImageFolder
 
 from src.config import CLASS_NAMES, FIGURES_DIR, IMG_SIZE, MODELS_DIR, PROCESSED_DATA_DIR
-from src.data.augmentation import get_eval_transforms
+from src.data.augmentation import get_eval_transforms, letterbox_image
 from src.models.efficientnet import build_efficientnet_b0
 
 
@@ -191,13 +191,11 @@ def run_efficientnet_test_inference_and_gradcam(
         for ax_idx, rec in enumerate(chosen):
             with Image.open(rec["path"]) as img:
                 rgb_img = img.convert("RGB")
-                rgb_resized = np.asarray(
-                    rgb_img.resize((img_size, img_size), Image.Resampling.BILINEAR)
-                )
+                rgb_letterbox = np.asarray(letterbox_image(rgb_img, size=img_size))
                 inp = eval_tf(rgb_img).unsqueeze(0).to(resolved_device)
 
             cam = gradcam.generate(inp, class_idx=rec["pred_idx"])
-            overlay = overlay_cam_on_image(rgb_resized, cam, alpha=0.45)
+            overlay = overlay_cam_on_image(rgb_letterbox, cam, alpha=0.45)
 
             is_ok = rec["true_label"] == rec["pred_label"]
             status_tag = "OK" if is_ok else "ERR"

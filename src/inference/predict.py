@@ -11,7 +11,7 @@ import torch.nn as nn
 from PIL import Image
 
 from src.config import IMG_SIZE, MODELS_DIR
-from src.data.augmentation import get_eval_transforms
+from src.data.augmentation import get_eval_transforms, letterbox_image
 from src.evaluation.gradcam import GradCAM, overlay_cam_on_image
 from src.inference.class_names import format_label, load_class_names
 from src.models.efficientnet import build_efficientnet_b0
@@ -131,14 +131,12 @@ def predict_with_gradcam(
     top_idx = class_names.index(preds[0]["label"])
     eval_tf = get_eval_transforms(img_size)
     inp = eval_tf(rgb_img).unsqueeze(0).to(resolved_device)
-    rgb_resized = np.asarray(
-        rgb_img.resize((img_size, img_size), Image.Resampling.BILINEAR)
-    )
+    rgb_letterbox = np.asarray(letterbox_image(rgb_img, size=img_size))
 
     gradcam = GradCAM(model, target_layer=model.features[-1])
     try:
         cam = gradcam.generate(inp, class_idx=top_idx)
-        overlay = overlay_cam_on_image(rgb_resized, cam, alpha=0.45)
+        overlay = overlay_cam_on_image(rgb_letterbox, cam, alpha=0.45)
     finally:
         gradcam.remove_hooks()
 

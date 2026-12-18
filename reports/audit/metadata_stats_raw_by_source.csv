@@ -1,0 +1,8 @@
+,width,width,width,width,height,height,height,height,aspect_ratio,aspect_ratio,aspect_ratio,aspect_ratio,file_size_kb,file_size_kb,file_size_kb,file_size_kb,bytes_per_pixel,bytes_per_pixel,bytes_per_pixel,bytes_per_pixel,jpeg_quality_est,jpeg_quality_est,jpeg_quality_est,jpeg_quality_est
+,mean,median,min,max,mean,median,min,max,mean,median,min,max,mean,median,min,max,mean,median,min,max,mean,median,min,max
+source_detail,,,,,,,,,,,,,,,,,,,,,,,,
+data_final,256.0,256.0,256,256,256.0,256.0,256,256,1.0,1.0,1.0,1.0,13.89,13.75,2.23,37.31,0.22,0.21,0.03,0.58,66.61,66.61,66.61,66.61
+firetruck_dataset_candidate,256.0,256.0,256,256,256.0,256.0,256,256,1.0,1.0,1.0,1.0,30.92,31.99,9.74,48.55,0.48,0.5,0.15,0.76,93.37,93.37,93.37,93.37
+kaggle_ambulance_dataset,256.0,256.0,256,256,256.0,256.0,256,256,1.0,1.0,1.0,1.0,31.89,32.12,10.93,49.57,0.5,0.5,0.17,0.77,93.37,93.37,93.37,93.37
+kaggle_bicycle_dataset,2881.08,3012.0,1080,4160,3579.91,3840.0,1151,4608,0.83,0.75,0.45,2.22,3647.06,3687.75,515.69,7536.13,0.37,0.38,0.1,0.59,93.69,93.37,93.37,96.33
+openimages_v7,994.08,1024.0,459,1024,758.85,768.0,359,1024,1.35,1.33,0.45,2.85,199.86,195.24,26.1,520.96,0.27,0.27,0.05,0.59,89.36,89.36,89.36,89.36

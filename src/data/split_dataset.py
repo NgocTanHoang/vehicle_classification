@@ -132,6 +132,9 @@ def verify_no_leakage(df: pd.DataFrame) -> None:
             )
 
 
+from src.data.augmentation import LETTERBOX_FILL, letterbox_image
+
+
 def resize_keep_aspect(
     img: Image.Image,
     short_side: int = PROCESSED_IMG_SIZE,
@@ -150,10 +153,11 @@ def export_processed_dataset(
     df: pd.DataFrame,
     output_dir: Path = PROCESSED_DATA_DIR,
     img_size: int = PROCESSED_IMG_SIZE,
-    jpeg_quality: int = 92,
+    jpeg_quality: int = 80,
     overwrite: bool = False,
+    use_letterbox: bool = True,
 ) -> pd.DataFrame:
-    """Export RGB-standardized resized images to processed/{split}/{class}/."""
+    """Export uniform RGB JPEG images (letterbox 256x256, Q=80) to eliminate size/JPEG shortcuts."""
     if overwrite:
         for sp in ("train", "val", "test"):
             sp_dir = output_dir / sp
@@ -179,8 +183,17 @@ def export_processed_dataset(
 
         with Image.open(src_path) as img:
             rgb_img = img.convert("RGB")
-            resized = resize_keep_aspect(rgb_img, short_side=img_size)
-            resized.save(dst_path, format="JPEG", quality=jpeg_quality, optimize=True)
+            if use_letterbox:
+                out_img = letterbox_image(rgb_img, size=img_size, fill=LETTERBOX_FILL)
+            else:
+                out_img = resize_keep_aspect(rgb_img, short_side=img_size)
+            out_img.save(
+                dst_path,
+                format="JPEG",
+                quality=jpeg_quality,
+                subsampling=2,
+                optimize=True,
+            )
 
         processed_paths.append(str(dst_path))
 

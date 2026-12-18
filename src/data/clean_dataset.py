@@ -170,11 +170,19 @@ def scan_and_filter_images(
             continue
 
         md5_val = compute_md5(fp)
+        if source == "raw":
+            source_detail = "data_final"
+        elif fp.name.lower().startswith("oid_"):
+            source_detail = "openimages_v7"
+        else:
+            source_detail = fp.parent.name
+
         records.append(
             {
                 "path": str(fp),
                 "filename": fp.name,
                 "source": source,
+                "source_detail": source_detail,
                 "original_label": orig_label,
                 "label": merged_label,
                 "width": int(width),

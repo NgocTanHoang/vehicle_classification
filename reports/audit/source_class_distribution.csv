@@ -1,0 +1,9 @@
+label,data_final,firetruck_dataset_candidate,kaggle_ambulance_dataset,kaggle_bicycle_dataset,openimages_v7,All
+ambulance,86,0,2121,0,0,2207
+bicycle,976,0,0,208,700,1884
+bus,1890,0,0,0,0,1890
+car,3360,0,0,0,0,3360
+fire_truck,160,562,0,0,191,913
+motorcycle,1874,0,0,0,0,1874
+truck,1402,0,0,0,500,1902
+All,9748,562,2121,208,1391,14030
