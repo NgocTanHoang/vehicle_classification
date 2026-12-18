@@ -22,6 +22,8 @@ data/processed/
 !/models/efficientnet_b0/
 /models/efficientnet_b0/*
 !/models/efficientnet_b0/best_model.pth
+!/models/efficientnet_b0/model.onnx
+!/models/efficientnet_b0/onnx_benchmark.json
 !/models/mobilenetv2/
 /models/mobilenetv2/*
 !/models/mobilenetv2/best_model.pth

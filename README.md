@@ -70,6 +70,19 @@ Evaluated on the held-out Test Set (`N = 1,756`):
 
 ---
 
+## Deployment Benchmark (CPU)
+
+Single-image (`batch_size = 1`, `224×224`) CPU inference benchmark for `EfficientNet-B0` (`10` warm-up + `100` timed runs; details in `models/efficientnet_b0/onnx_benchmark.json`):
+
+| Format | File Size | Mean Latency (ms/img) | Speedup vs PyTorch | Numerical Parity (`8/8` samples) |
+|---|---:|---:|---:|---|
+| **PyTorch FP32** (`best_model.pth`) | 15.61 MB | 52.00 ms | 1.00× | Baseline |
+| **ONNX Runtime FP32** (`model.onnx`, opset 17) | 15.31 MB | **13.83 ms** | **3.76×** | `max_abs_diff` logits `8.58e-06`, probs `1.67e-10`, Top-1 match **8/8 (100%)** |
+
+*(Dynamic INT8 quantization was also evaluated but discarded because CPU dynamic Conv quantization degraded top-1 accuracy and ran slower than FP32 at `57.89 ms/img`.)*
+
+---
+
 ## Visual Diagnostics
 
 ### Training & Validation Curves

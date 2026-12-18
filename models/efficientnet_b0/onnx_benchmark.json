@@ -1,0 +1,40 @@
+{
+  "model": "efficientnet_b0",
+  "opset_version": 17,
+  "input_shape": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "onnx_checker_passed": true,
+  "sizes_mb": {
+    "pytorch_fp32": 15.61,
+    "onnx_fp32": 15.31
+  },
+  "numerical_verification": {
+    "num_samples": 8,
+    "max_abs_diff_logits": 8.583069e-06,
+    "max_abs_diff_probs": 1.67347e-10,
+    "top1_matches": 8,
+    "top1_match_rate": 1.0
+  },
+  "cpu_benchmark": {
+    "warmup": 10,
+    "runs": 100,
+    "pytorch_fp32_ms": 52.0,
+    "onnx_fp32_ms": 13.83,
+    "speedup_vs_pytorch": 3.76
+  },
+  "int8_quantization": {
+    "kept": false,
+    "reason": "top1_match_rate=0.125, int8_ms=57.89 vs fp32_ms=13.83",
+    "size_mb": 4.17,
+    "int8_ms": 57.89,
+    "num_samples": 8,
+    "max_abs_diff_logits": 20.19237,
+    "max_abs_diff_probs": 0.998354,
+    "top1_matches": 1,
+    "top1_match_rate": 0.125
+  }
+}
