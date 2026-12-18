@@ -1,10 +1,32 @@
 {
-    "bus": "bus",
-    "ambulance": "ambulance",
-    "fire_truck": "fire_truck",
-    "bicycle": "bicycle",
-    "car": "car",
-    "motorcycle": "motorcycle",
-    "truck": "truck",
+  "class_names": [
+    "ambulance",
+    "bicycle",
+    "bus",
+    "car",
+    "fire_truck",
+    "motorcycle",
+    "truck"
+  ],
+  "class_to_idx": {
+    "ambulance": 0,
+    "bicycle": 1,
+    "bus": 2,
+    "car": 3,
+    "fire_truck": 4,
+    "motorcycle": 5,
+    "truck": 6
+  },
+  "idx_to_class": {
+    "0": "ambulance",
+    "1": "bicycle",
+    "2": "bus",
+    "3": "car",
+    "4": "fire_truck",
+    "5": "motorcycle",
+    "6": "truck"
+  },
+  "merge_map": {
     "taxi": "car"
+  }
 }

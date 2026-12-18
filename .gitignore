@@ -22,6 +22,8 @@ models/
 
 # Archives & OS/IDE files
 *.zip
+*.tar.gz
+data/kaggle_dataset/
 .DS_Store
 Thumbs.db
 .vscode/

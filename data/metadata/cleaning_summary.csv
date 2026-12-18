@@ -1,0 +1,8 @@
+reason,count
+non_image,198
+aug_prefix,2611
+unmapped_folder,0
+corrupted,0
+too_small,0
+exact_md5_duplicate,77
+near_phash_duplicate,288
