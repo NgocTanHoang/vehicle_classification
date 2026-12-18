@@ -70,13 +70,36 @@ def detect_environment() -> str:
     return "local"
 
 
+def _resolve_kaggle_input_root() -> Path:
+    """Locate the mounted Kaggle dataset directory under /kaggle/input."""
+    candidates = [
+        Path("/kaggle/input/vehicle-7cls-processed"),
+        Path("/kaggle/input/datasets/ngctnhong/vehicle-7cls-processed"),
+    ]
+    for cand in candidates:
+        if (cand / "processed" / "train").exists() or (cand / "train").exists():
+            return cand
+
+    input_base = Path("/kaggle/input")
+    if input_base.exists():
+        for root, dirs, _ in os.walk(input_base):
+            rel_depth = len(Path(root).relative_to(input_base).parts)
+            if rel_depth > 4:
+                dirs[:] = []
+                continue
+            root_path = Path(root)
+            if root_path.name == "processed" and (root_path / "train").exists():
+                return root_path.parent
+    return candidates[0]
+
+
 def get_paths(env: str | None = None) -> dict[str, Path]:
     """Return environment-aware project paths."""
     resolved_env = env or detect_environment()
     local_root = Path(__file__).resolve().parents[1]
 
     if resolved_env == "kaggle":
-        kaggle_input_root = Path("/kaggle/input/vehicle-7cls-processed")
+        kaggle_input_root = _resolve_kaggle_input_root()
         processed_candidate = kaggle_input_root / "processed"
         processed_dir = (
             processed_candidate
