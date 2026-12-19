@@ -153,11 +153,11 @@ def export_processed_dataset(
     df: pd.DataFrame,
     output_dir: Path = PROCESSED_DATA_DIR,
     img_size: int = PROCESSED_IMG_SIZE,
-    jpeg_quality: int = 80,
+    jpeg_quality: int = 70,
     overwrite: bool = False,
-    use_letterbox: bool = True,
+    use_letterbox: bool = False,
 ) -> pd.DataFrame:
-    """Export uniform RGB JPEG images (letterbox 256x256, Q=80) to eliminate size/JPEG shortcuts."""
+    """Export uniform RGB JPEG images (direct resize 256x256, Q=70, subsampling=2)."""
     if overwrite:
         for sp in ("train", "val", "test"):
             sp_dir = output_dir / sp
@@ -186,7 +186,7 @@ def export_processed_dataset(
             if use_letterbox:
                 out_img = letterbox_image(rgb_img, size=img_size, fill=LETTERBOX_FILL)
             else:
-                out_img = resize_keep_aspect(rgb_img, short_side=img_size)
+                out_img = rgb_img.resize((img_size, img_size), Image.Resampling.BICUBIC)
             out_img.save(
                 dst_path,
                 format="JPEG",

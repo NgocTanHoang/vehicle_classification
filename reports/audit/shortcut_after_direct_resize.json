@@ -1,0 +1,11 @@
+{
+  "resize_mode": "direct_bicubic",
+  "export_img_size": 256,
+  "export_jpeg_quality": 70,
+  "random_baseline": 0.1429,
+  "letterboxed_total": 0,
+  "metadata_logreg_acc": 0.2047,
+  "metadata_rf_acc": 0.1701,
+  "border_logreg_acc": 0.1538,
+  "border_rf_acc": 0.1538
+}

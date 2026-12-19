@@ -115,17 +115,15 @@ class RandomBlurOrDownscale:
 
 
 def get_train_transforms(img_size: int = IMG_SIZE) -> transforms.Compose:
-    """Return letterbox + quality-robustness augmentation pipeline for training."""
+    """Return direct-resize + aspect-ratio jitter + quality-robustness transforms."""
     return transforms.Compose(
         [
-            LetterboxPad(size=img_size, fill=LETTERBOX_FILL),
-            transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomAffine(
-                degrees=10,
-                translate=(0.05, 0.05),
-                scale=(0.85, 1.0),
-                fill=LETTERBOX_FILL,
+            transforms.RandomResizedCrop(
+                img_size,
+                scale=(0.6, 1.0),
+                ratio=(0.55, 1.80),
             ),
+            transforms.RandomHorizontalFlip(p=0.5),
             transforms.ColorJitter(
                 brightness=0.2,
                 contrast=0.2,
@@ -141,10 +139,10 @@ def get_train_transforms(img_size: int = IMG_SIZE) -> transforms.Compose:
 
 
 def get_eval_transforms(img_size: int = IMG_SIZE) -> transforms.Compose:
-    """Return deterministic letterbox evaluation pipeline for val/test/inference."""
+    """Return deterministic direct-resize evaluation pipeline for val/test/inference."""
     return transforms.Compose(
         [
-            LetterboxPad(size=img_size, fill=LETTERBOX_FILL),
+            transforms.Resize((img_size, img_size)),
             transforms.ToTensor(),
             transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
         ]

@@ -1,8 +1,8 @@
-class_name,raw_total,raw_aug,combined_orig,after_dedup,final_balanced,unique_sources,width,height,jpeg_quality
-ambulance,1000,914,2207,1945,1800,2,256,256,80
-bicycle,993,17,1884,1806,1800,3,256,256,80
-bus,1890,0,1890,1883,1800,1,256,256,80
-car,4200,840,3360,3357,1800,1,256,256,80
-fire_truck,1000,840,913,905,905,3,256,256,80
-motorcycle,1874,0,1874,1873,1800,1,256,256,80
-truck,1402,0,1902,1896,1800,2,256,256,80
+class_name,raw_total,raw_aug,combined_orig,after_dedup,final_balanced,unique_sources,width,height,jpeg_quality,resize_mode
+ambulance,1000,914,2207,1945,1800,2,256,256,70,direct_bicubic
+bicycle,993,17,1884,1806,1800,3,256,256,70,direct_bicubic
+bus,1890,0,1890,1883,1800,1,256,256,70,direct_bicubic
+car,4200,840,3360,3357,1800,1,256,256,70,direct_bicubic
+fire_truck,1000,840,913,905,905,3,256,256,70,direct_bicubic
+motorcycle,1874,0,1874,1873,1800,1,256,256,70,direct_bicubic
+truck,1402,0,1902,1896,1800,2,256,256,70,direct_bicubic
