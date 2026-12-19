@@ -1,0 +1,126 @@
+{
+  "model_name": "vit",
+  "best_epoch": 1,
+  "best_val_macro_f1": 0.8954,
+  "test_loss": 0.3016,
+  "test_metrics": {
+    "accuracy": 0.8946,
+    "macro_f1": 0.8824,
+    "macro_precision": 0.8984,
+    "macro_recall": 0.8771,
+    "per_class": {
+      "ambulance": {
+        "precision": 0.7831,
+        "recall": 0.963,
+        "f1": 0.8638,
+        "support": 270
+      },
+      "bicycle": {
+        "precision": 0.9293,
+        "recall": 0.9741,
+        "f1": 0.9512,
+        "support": 270
+      },
+      "bus": {
+        "precision": 0.9737,
+        "recall": 0.9593,
+        "f1": 0.9664,
+        "support": 270
+      },
+      "car": {
+        "precision": 0.8622,
+        "recall": 0.9037,
+        "f1": 0.8825,
+        "support": 270
+      },
+      "fire_truck": {
+        "precision": 0.898,
+        "recall": 0.6471,
+        "f1": 0.7521,
+        "support": 136
+      },
+      "motorcycle": {
+        "precision": 0.9628,
+        "recall": 0.9593,
+        "f1": 0.961,
+        "support": 270
+      },
+      "truck": {
+        "precision": 0.88,
+        "recall": 0.7333,
+        "f1": 0.8,
+        "support": 270
+      }
+    },
+    "confusion_matrix": [
+      [
+        260,
+        5,
+        1,
+        2,
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        263,
+        0,
+        2,
+        0,
+        2,
+        2
+      ],
+      [
+        6,
+        0,
+        259,
+        3,
+        0,
+        0,
+        2
+      ],
+      [
+        9,
+        0,
+        0,
+        244,
+        0,
+        6,
+        11
+      ],
+      [
+        31,
+        4,
+        2,
+        1,
+        88,
+        0,
+        10
+      ],
+      [
+        0,
+        8,
+        0,
+        3,
+        0,
+        259,
+        0
+      ],
+      [
+        25,
+        3,
+        4,
+        28,
+        10,
+        2,
+        198
+      ]
+    ]
+  },
+  "artifacts": {
+    "best_model": "/kaggle/working/outputs/vit/best_model.pth",
+    "history": "/kaggle/working/outputs/vit/history.json",
+    "metrics": "/kaggle/working/outputs/vit/metrics.json"
+  }
+}

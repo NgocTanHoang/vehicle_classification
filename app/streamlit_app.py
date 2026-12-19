@@ -15,15 +15,15 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import matplotlib.pyplot as plt
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 
 from src.config import MODELS_DIR
 from src.inference.predict import load_model, predict_with_gradcam
 
 MODEL_OPTIONS: dict[str, str] = {
-    "EfficientNet-B0 (Best — 94.59% Acc)": "efficientnet_b0",
-    "MobileNetV2 (Fast — 91.40% Acc)": "mobilenetv2",
-    "ViT-B/16 (92.48% Acc, requires timm)": "vit",
+    "EfficientNet-B0 (Best — 94.13% Acc)": "efficientnet_b0",
+    "MobileNetV2 (Fast — 92.88% Acc)": "mobilenetv2",
+    "ViT-B/16 (89.46% Acc, requires timm)": "vit",
 }
 
 
@@ -39,7 +39,8 @@ def main() -> None:
     )
     st.title("Vehicle Image Classification (7 Classes)")
     st.caption(
-        "Taxonomy: ambulance, bicycle, bus, car (includes taxi), fire_truck, motorcycle, truck"
+        "Taxonomy: ambulance, bicycle, bus, car (includes taxi), fire_truck, motorcycle, truck. "
+        "Optimized for single-vehicle images."
     )
 
     available_options: dict[str, str] = {}
@@ -99,31 +100,35 @@ def main() -> None:
                 "Sample image",
                 [f.name for f in sample_files],
             )
-            pil_image = Image.open(sample_dir / chosen_name).convert("RGB")
+            with Image.open(sample_dir / chosen_name) as image:
+                pil_image = ImageOps.exif_transpose(image).convert("RGB")
     else:
         uploaded = st.file_uploader(
             "Upload a vehicle image",
             type=["jpg", "jpeg", "png", "webp"],
         )
         if uploaded is not None:
-            pil_image = Image.open(uploaded).convert("RGB")
+            with Image.open(uploaded) as image:
+                pil_image = ImageOps.exif_transpose(image).convert("RGB")
 
     if pil_image is None:
         st.stop()
 
     try:
-        model, class_names = get_cached_model(model_key)
+        with st.spinner("Loading model..."):
+            model, class_names = get_cached_model(model_key)
     except (FileNotFoundError, RuntimeError) as exc:
         st.warning(str(exc))
         st.stop()
 
-    preds, overlay = predict_with_gradcam(
-        model=model,
-        model_name=model_key,
-        img_or_path=pil_image,
-        class_names=class_names,
-        top_k=3,
-    )
+    with st.spinner("Running inference..."):
+        preds, overlay = predict_with_gradcam(
+            model=model,
+            model_name=model_key,
+            img_or_path=pil_image,
+            class_names=class_names,
+            top_k=3,
+        )
 
     if show_gradcam and overlay is not None:
         col1, col2 = st.columns(2)
@@ -151,7 +156,8 @@ def main() -> None:
 
     fig, ax = plt.subplots(figsize=(7, 2.6))
     bars = ax.barh(labels_rev, probs_rev, color=["#9ecae1", "#6baed6", "#2171b5"])
-    ax.set_xlim(0, 105)
+    ax.set_xlim(0, 118)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("Confidence (%)")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     for bar, val in zip(bars, probs_rev):

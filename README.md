@@ -2,6 +2,12 @@
 
 An end-to-end computer vision pipeline for road vehicle classification across **7 canonical classes** (`ambulance`, `bicycle`, `bus`, `car`, `fire_truck`, `motorcycle`, `truck`).
 
+**[Try the live demo](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/)** · [Technical report (Vietnamese)](reports/final_report.md) · [Kaggle run details](reports/kaggle_runs.md) · [Metrics CSV](reports/model_comparison.csv)
+
+EfficientNet-B0 correctly classified **1,653 of 1,756** test images. MobileNetV2 made 22 more errors but uses only 8.75 MB of weights. For a quick comparison, try the same image from [the sample gallery](app/sample_images/) with both models. The app shows the top three scores and an optional Grad-CAM overlay. A score describes one prediction, while test accuracy summarizes the full test set.
+
+![Five models ranked by test accuracy](reports/figures/test_accuracy.png)
+
 ### Key Engineering Highlights
 
 - **Data Audit & Zero Leakage:** Removed **2,611** offline `aug_*` files before splitting, filtered **198** non-image XMLs, and removed **77** exact MD5 + **288** perceptual-hash (pHash) duplicates across all sources (`0` MD5 overlap between `train`, `val`, and `test`).
@@ -60,13 +66,23 @@ Classical ML Baseline (03)      PyTorch DL on Kaggle T4 (04–07)
 
 Evaluated on the held-out Test Set (`N = 1,756`):
 
-| Model                                   |     Params |      Size | Best Epoch |     Val Macro F1 |    Test Accuracy |    Test Macro F1 | `fire_truck` F1 | `truck` Recall |
-| --------------------------------------- | ---------: | --------: | ---------: | ---------------: | ---------------: | ---------------: | ----------------: | ---------------: |
-| **HOG + LinearSVC** (`C=0.005`) |         — |   0.14 MB |         — |           0.5489 |           55.81% |           0.5370 |            0.3566 |           26.67% |
-| **Custom CNN**                    |    390,695 |   1.50 MB |          8 |           0.5981 |           61.79% |           0.6184 |            0.6351 |           36.67% |
-| **MobileNetV2**                   |  2,232,839 |   8.75 MB |          9 |           0.9254 |           92.88% |           0.9251 |            0.8806 |     **88.89%** |
-| **EfficientNet-B0** *(Best)*    |  4,016,515 |  15.61 MB |         11 | **0.9386** | **94.13%** | **0.9388** |            0.9051 |           88.15% |
-| **ViT-B/16**                      | 85,804,039 | 327.37 MB |         11 |           0.9293 |           92.48% |           0.9228 |  **0.9064** |           80.00% |
+| Model | Parameters | Size (MB) | Best epoch | Val Macro F1 | Test accuracy | Test Macro F1 | Fire truck F1 | Truck recall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| HOG + LinearSVC | — | 0.14 | — | 0.5452 | **54.27%** | 0.5216 | 0.3215 | 24.07% |
+| Custom CNN v5 | 390,695 | 1.50 | 5 | 0.5687 | **57.92%** | 0.5793 | 0.5948 | 38.52% |
+| MobileNetV2 v6 | 2,232,839 | 8.75 | 9 | 0.9254 | **92.88%** | 0.9251 | 0.8806 | 88.89% |
+| EfficientNet-B0 v3 | 4,016,515 | 15.61 | 11 | 0.9386 | **94.13%** | 0.9388 | 0.9051 | 88.15% |
+| ViT-B/16 v2 | 85,804,039 | 327.37 | 1 | 0.8954 | **89.46%** | 0.8824 | 0.7521 | 73.33% |
+
+The best epoch maximizes validation Macro F1. Each class contributes equally to this score, including the 136 fire trucks. Accuracy counts every test image equally. HOG uses validation to select `C=0.005` instead of an epoch. The [archived results](reports/results/) include class counts and confusion matrices for all five models.
+
+![Per-class F1 across five models](reports/figures/class_f1.png)
+
+### Kaggle runs · 19 December 2026
+
+Both jobs completed on Tesla T4. Custom CNN v5 peaked at epoch 5 of 10. ViT-B/16 v2 peaked at epoch 1 of 6. Both stopped after five epochs without a better validation Macro F1. Compared with the previous local checkpoints, test accuracy dropped by 3.87 and 3.02 percentage points respectively. The differences alone cannot identify a cause.
+
+![Rows are true labels and columns are predictions](reports/figures/kaggle_confusion.png)
 
 ### Anti-Shortcut Audit & 3-Milestone Comparison
 
@@ -138,7 +154,7 @@ vehicle-image-classification/
 │   ├── metadata/                   # class_mapping.json, split_report.csv, cleaning_summary.csv, dataset_summary.csv
 │   ├── processed/                  # train/ val/ test/ (ignored by git)
 │   └── raw/                        # 8 raw classes + external_sources/ (ignored by git)
-├── models/                         # Saved checkpoints, history.json, metrics.json (ignored by git)
+├── models/                         # Local training outputs and selected deployment weights
 ├── notebooks/
 │   ├── 01_data_audit.ipynb
 │   ├── 02_data_preprocessing.ipynb
@@ -150,8 +166,11 @@ vehicle-image-classification/
 │   ├── 08_model_evaluation.ipynb
 │   └── kernel-metadata.json
 ├── reports/
-│   ├── audit/                      # 24 audit reports (CSV/MD/JSON)
-│   ├── figures/                    # All 5 evaluation & distribution plots
+│   ├── audit/                      # Audit reports (CSV/MD/JSON)
+│   ├── figures/                    # Evaluation and distribution plots
+│   ├── results/                    # Archived metrics and epoch histories
+│   ├── build_figures.py            # Offline chart regeneration
+│   ├── kaggle_runs.md              # Run diagnostics and reproduction steps
 │   ├── final_report.md             # Detailed technical report
 │   └── model_comparison.csv        # 5-model summary metrics
 ├── src/
@@ -172,23 +191,36 @@ vehicle-image-classification/
 ### 1. Installation
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-*(Install `timm` if running `ViT-B/16` inference locally.)*
+The app dependencies cover the two bundled CNNs. For local ViT inference, install `timm` and place the corresponding weights in `models/vit/best_model.pth`. For audit, training and evaluation notebooks, also install `jupyter pandas scikit-learn scikit-image imagehash joblib timm`.
+
+To rebuild the benchmark CSV and five charts without downloading images or weights, run the following from the repository root. The script uses the existing CSV for model sizes and parameter counts, validates the archived test counts and scores, then replaces the generated files.
+
+```bash
+python -m pip install numpy matplotlib
+python reports/build_figures.py
+```
 
 ### 2. Run Notebooks / Training
 
 - **Local preprocessing & evaluation:** run `notebooks/02_data_preprocessing.ipynb`, `03_ml_baseline_hog_svm.ipynb`, and `08_model_evaluation.ipynb`.
-- **Kaggle GPU T4 training:** upload `data/processed/` + `data/metadata/` via `kaggle datasets create` and push `notebooks/04_`–`07_` using `notebooks/kernel-metadata.json`.
+- **Kaggle GPU T4 training:** attach [the processed dataset](https://www.kaggle.com/datasets/ngctnhong/vehicle-7cls-processed) to notebooks 04–07. The current metadata targets **ViT only**. Match the notebook ID and code file before submitting another model. See [the reproduction guide](reports/kaggle_runs.md).
 
 ### 3. Launch Streamlit Demo
 
 ```bash
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 ```
 
 ### 4. Deploy on Streamlit Community Cloud
+
+Live application on [Streamlit Community Cloud](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/).
 
 - Connect this repository on [Streamlit Community Cloud](https://share.streamlit.io/).
 - Set **Main file path** to `app/streamlit_app.py`.
@@ -200,4 +232,4 @@ streamlit run app/streamlit_app.py
 
 - **`fire_truck` sample count:** Remains at `905` images (`~50%` of the `1,800` target per class). Adding more diverse fire truck images from Roboflow or domain datasets should further improve `fire_truck` vs `truck` separation.
 - **Single-label crop assumption:** Current classifiers assume one primary vehicle per image. Integrating a **YOLOv5** detection stage (`models/detection/yolov5s.pt`) before classification will enable multi-vehicle street scene analysis.
-- **Deployment optimization:** Export `EfficientNet-B0` (`15.61 MB`) or `MobileNetV2` (`8.75 MB`) to **ONNX / TensorRT** for low-latency edge inference.
+- **Deployment optimization:** Benchmark the existing EfficientNet-B0 ONNX export on target devices and compare it with MobileNetV2 under the same workload.

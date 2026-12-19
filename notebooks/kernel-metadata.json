@@ -1,7 +1,7 @@
 {
-  "id": "ngctnhong/vehicle-7-class-efficientnet-b0-training",
-  "title": "Vehicle 7-Class EfficientNet-B0 Training",
-  "code_file": "06_transfer_learning_efficientnet.ipynb",
+  "id": "ngctnhong/vehicle-7-class-vit-experiment",
+  "title": "Vehicle 7-Class ViT Experiment",
+  "code_file": "07_vit_experiment.ipynb",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": true,

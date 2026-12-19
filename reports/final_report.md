@@ -1,5 +1,9 @@
 # Báo cáo Kỹ thuật: Phân loại Phương tiện Giao thông Đường bộ (7 Lớp)
 
+[Streamlit Community Cloud](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/) · [Chi tiết hai phiên Kaggle](kaggle_runs.md) · [Bảng số liệu](model_comparison.csv)
+
+**Kết quả ngày 19/12/2026.** EfficientNet-B0 dự đoán đúng 1.653/1.756 ảnh (94,13%). MobileNetV2 nhẹ hơn 6,86 MB và dự đoán sai nhiều hơn 22 ảnh. Cả hai mô hình đều có trọng số trong repository.
+
 ---
 
 ## 1. Kiểm định Dữ liệu (Data Audit) & Xử lý 5 Rủi ro Ban đầu
@@ -20,73 +24,63 @@ Tổng cộng **11.705 ảnh sạch** được chia stratified tỷ lệ **70% /
 - **Validation:** `1.756` ảnh (`270`/lớp cho 6 lớp lớn; `136` cho `fire_truck`).
 - **Test:** `1.756` ảnh (`270`/lớp cho 6 lớp lớn; `136` cho `fire_truck`).
 
-![Class Distribution](../figures/class_distribution.png)
+![Class Distribution](figures/class_distribution.png)
 
 ---
 
-## 2. So sánh Hiệu năng 5 Mô hình
 
-Số liệu trích xuất trực tiếp từ `models/*/metrics.json`, `models/*/history.json`, và `reports/model_comparison.csv`:
+## 2. So sánh năm mô hình
 
-| Mô hình | Tham số | Kích thước | Epochs chạy / Best | Val Macro F1 | Test Accuracy | Test Macro F1 | `fire_truck` F1 | `truck` Recall |
+Ảnh được chuẩn hóa trực tiếp về 256 × 256, lưu JPEG chất lượng 70. Khi huấn luyện, phép cắt ngẫu nhiên, thay đổi màu, nén JPEG và làm mờ giúp mô hình tiếp xúc với nhiều mức chất lượng ảnh. Khi đánh giá, ảnh được đổi về 224 × 224 rồi chuẩn hóa theo ImageNet. Xem [mã biến đổi ảnh](../src/data/augmentation.py) và [kiểm định sau chuẩn hóa](audit/shortcut_after_direct_resize.json).
+
+| Model | Parameters | Size (MB) | Best epoch | Val Macro F1 | Test accuracy | Test Macro F1 | Fire truck F1 | Truck recall |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **HOG + LinearSVC** (`C=0.005`) | — | 0.14 MB | — | 0.5489 | 55.81% | 0.5370 | 0.3566 | 26.67% |
-| **Custom CNN** | 390,695 | 1.50 MB | 13 / 8 | 0.5981 | 61.79% | 0.6184 | 0.6351 | 36.67% |
-| **MobileNetV2** | 2,232,839 | 8.75 MB | 7 / 2 | 0.9171 | 91.40% | 0.9082 | 0.8350 | 80.37% |
-| **EfficientNet-B0** | 4,016,515 | 15.61 MB | 19 / 14 | **0.9455** | **94.59%** | **0.9426** | 0.9030 | **87.78%** |
-| **ViT-B/16** | 85,804,039 | 327.37 MB | 15 / 11 | 0.9293 | 92.48% | 0.9228 | **0.9064** | 80.00% |
+| HOG + LinearSVC | — | 0.14 | — | 0.5452 | **54.27%** | 0.5216 | 0.3215 | 24.07% |
+| Custom CNN v5 | 390,695 | 1.50 | 5 | 0.5687 | **57.92%** | 0.5793 | 0.5948 | 38.52% |
+| MobileNetV2 v6 | 2,232,839 | 8.75 | 9 | 0.9254 | **92.88%** | 0.9251 | 0.8806 | 88.89% |
+| EfficientNet-B0 v3 | 4,016,515 | 15.61 | 11 | 0.9386 | **94.13%** | 0.9388 | 0.9051 | 88.15% |
+| ViT-B/16 v2 | 85,804,039 | 327.37 | 1 | 0.8954 | **89.46%** | 0.8824 | 0.7521 | 73.33% |
 
-### Diễn biến huấn luyện (`../figures/training_curves.png`)
-- **Custom CNN** hội tụ chậm và dừng sớm ở epoch 13 (best val Macro F1 = `0.5981` tại epoch 8, `val_loss = 1.1129`), bị giới hạn bởi dung lượng biểu diễn nhỏ (`390K` tham số) khi học từ đầu trên 8.193 ảnh.
-- **MobileNetV2** đạt đỉnh rất nhanh ngay epoch 2 (`val_macro_f1 = 0.9171`) rồi dao động nhẹ đến epoch 7 khi `EarlyStopping` kích hoạt.
-- **EfficientNet-B0** học ổn định nhất: `train_loss` giảm đều xuống `0.0203` tại epoch 14 với `val_macro_f1 = 0.9455` (`val_loss = 0.2038`), không có dấu hiệu overfit nặng.
-- **ViT-B/16** đạt đỉnh ở epoch 11 (`val_macro_f1 = 0.9293`, `val_loss = 0.2867`), nhưng cần nhiều dữ liệu hơn để vượt CNN pretrained trên các góc chụp phức tạp.
+![Độ chính xác và số ảnh dự đoán đúng](figures/test_accuracy.png)
 
-![Training Curves](../figures/training_curves.png)
+Accuracy là tỷ lệ ảnh đúng trên toàn bộ tập test. Macro F1 lấy trung bình F1 của bảy lớp với trọng số bằng nhau. Mỗi checkpoint được chọn theo Macro F1 trên validation. Với HOG, StandardScaler và LinearSVC dùng đặc trưng ảnh 64 × 64, tham số C được chọn là 0,005 theo [notebook 03](../notebooks/03_ml_baseline_hog_svm.ipynb).
 
----
+### Diễn biến huấn luyện
 
-## 3. Phân tích Lỗi Chi tiết — EfficientNet-B0
+![Accuracy, Macro F1 và loss theo epoch](figures/training_curves.png)
 
-### Kết quả từng lớp trên tập Test (`1.756` ảnh)
-| Lớp | Precision | Recall | F1-score | Support |
+Vòng tròn đánh dấu epoch được chọn. MobileNetV2 đạt đỉnh ở epoch 9/14, EfficientNet-B0 ở 11/16. Với Custom CNN và ViT, loss trên train tiếp tục giảm sau epoch tốt nhất nhưng Macro F1 trên validation không vượt đỉnh cũ. [Báo cáo Kaggle](kaggle_runs.md) ghi lại từng epoch và so sánh với checkpoint trước đó.
+
+![So sánh F1 từng lớp](figures/class_f1.png)
+
+MobileNetV2 nhận đúng 240/270 xe tải, hơn EfficientNet-B0 hai ảnh. Ngược lại, EfficientNet-B0 nhận đúng 124/136 xe cứu hỏa, hơn MobileNetV2 sáu ảnh. Nếu cần ưu tiên một loại xe, có thể dùng recall của lớp đó để đánh giá bên cạnh accuracy chung.
+
+## 3. Phân tích 103 lỗi của EfficientNet-B0
+
+| Lớp | Precision | Recall | F1 | Đúng / tổng |
 |---|---:|---:|---:|---:|
-| `ambulance` | 0.9571 | 0.9926 | 0.9745 | 270 |
-| `bicycle` | 0.9697 | 0.9481 | 0.9588 | 270 |
-| `bus` | 0.9744 | 0.9852 | 0.9797 | 270 |
-| `car` | 0.9222 | 0.9222 | 0.9222 | 270 |
-| `fire_truck` | 0.9167 | 0.8897 | 0.9030 | 136 |
-| `motorcycle` | 0.9635 | 0.9778 | 0.9706 | 270 |
-| `truck` | 0.9011 | 0.8778 | 0.8893 | 270 |
+| ambulance | 0.9590 | 0.9519 | 0.9554 | 257/270 |
+| bicycle | 0.9670 | 0.9778 | 0.9724 | 264/270 |
+| bus | 0.9813 | 0.9741 | 0.9777 | 263/270 |
+| car | 0.9308 | 0.8963 | 0.9132 | 242/270 |
+| fire_truck | 0.8986 | 0.9118 | 0.9051 | 124/136 |
+| motorcycle | 0.9636 | 0.9815 | 0.9725 | 265/270 |
+| truck | 0.8686 | 0.8815 | 0.8750 | 238/270 |
 
-### Phân tích từ Ma trận Nhầm lẫn (`../figures/confusion_matrix.png`)
-Trong tổng số **1.756** ảnh test, EfficientNet-B0 dự đoán đúng **1.661** ảnh và nhầm **95** ảnh (tỷ lệ lỗi **5.41%**). Các cụm nhầm lẫn chính:
-1. **`truck` ↔ `car` (27/95 lỗi — lớn nhất):** 14 ảnh `truck` bị đoán thành `car` và 13 ảnh `car` bị đoán thành `truck`. Nguyên nhân thường gặp là xe bán tải (pickup), SUV cỡ lớn hoặc xe tải nhỏ chụp góc chính diện có hình khối đầu xe tương đồng.
-2. **`truck` ↔ `fire_truck` (18/95 lỗi — lớn thứ hai):** 9 ảnh `truck` bị đoán thành `fire_truck` và 9 ảnh `fire_truck` bị đoán thành `truck`. Nguyên nhân là xe tải thùng màu đỏ hoặc xe cứu hỏa chụp góc khuất thiết bị chuyên dụng (thang, vòi rồng).
-3. **`bicycle` ↔ `motorcycle` (8/95 lỗi):** 7 ảnh `bicycle` bị đoán thành `motorcycle` và 1 ảnh ngược lại, chủ yếu ở các góc chụp xa hoặc xe đạp điện/xe máy thân mảnh.
-4. Các lớp `ambulance` (`268/270`, Recall `99.26%`), `bus` (`266/270`, Recall `98.52%`) và `motorcycle` (`264/270`, Recall `97.78%`) đạt độ phân tách rất cao.
+![Ma trận nhầm lẫn của EfficientNet-B0](figures/confusion_matrix.png)
 
-![Confusion Matrix](../figures/confusion_matrix.png)
+Đọc theo hàng để biết ảnh thật bị gán sang lớp nào. Cặp xe hơi và xe tải chiếm 28/103 lỗi, gồm 17 xe hơi bị đoán là xe tải và 11 lỗi chiều ngược lại. Cặp xe tải và xe cứu hỏa có 15 lỗi, gồm 10 xe tải bị đoán là xe cứu hỏa và 5 lỗi chiều ngược lại. Hai cặp này chiếm 41,7% tổng số lỗi. Nên kiểm tra thủ công các ảnh này trước khi bổ sung dữ liệu hoặc thay đổi nhãn.
 
-### Trực quan hóa Grad-CAM (`../figures/gradcam_examples.png`)
-Bản đồ nhiệt Grad-CAM tại tầng tích chập cuối (`features[-1]`) của EfficientNet-B0 cho thấy:
-- Ở các mẫu đoán đúng, mô hình tập trung chính xác vào vùng đặc trưng nhận diện: thân xe buýt/cứu thương, bánh nan hoa/khung xe đạp, thang và thân đỏ xe cứu hỏa.
-- Ở các mẫu đoán sai (`truck` ↔ `fire_truck`, `car` ↔ `truck`), vùng chú ý thường bị kéo vào màu sơn đỏ của cabin xe tải hoặc phần đầu xe bán tải bị che khuất thùng sau.
+![Ví dụ dự đoán](figures/sample_predictions.png)
 
-![Grad-CAM Examples](../figures/gradcam_examples.png)
+![Minh họa Grad-CAM](figures/gradcam_examples.png)
 
----
+Grad-CAM làm nổi bật vùng ảnh đóng góp cho điểm của lớp dự đoán. Khi xem một lỗi, hãy đối chiếu vùng nổi bật với thân xe, bánh xe và nền. Một bản đồ riêng lẻ chưa đủ để kết luận mô hình dựa vào nền.
 
-## 4. Đánh giá Trade-off: Độ chính xác vs Triển khai
+## 4. Triển khai và giới hạn
 
-- **EfficientNet-B0 (`15.61 MB`, `4.02M` tham số):** Điểm cân bằng tối ưu nhất — đạt độ chính xác cao nhất (**94.59%**, Macro F1 **0.9426**) với kích thước nhỏ gọn, phù hợp làm mô hình mặc định cho cả server và edge.
-- **MobileNetV2 (`8.75 MB`, `2.23M` tham số):** Nhẹ hơn EfficientNet-B0 gần 2×, đạt **91.40% Accuracy** và Recall `fire_truck` cao nhất (**91.18%**), rất phù hợp cho thiết bị di động hoặc CPU yếu.
-- **ViT-B/16 (`327.37 MB`, `85.80M` tham số):** Nặng gấp ~21× EfficientNet-B0 nhưng Test Accuracy thấp hơn (**92.48%** vs **94.59%**), chỉ nhỉnh hơn nhẹ ở `fire_truck` F1 (`0.9064` vs `0.9030`). Không tối ưu để triển khai thực tế với quy mô dữ liệu hiện tại.
+Ứng dụng Streamlit tải checkpoint PyTorch, trả về ba lớp có xác suất cao nhất và hỗ trợ Grad-CAM cho hai CNN triển khai. Ảnh đầu vào nên có một phương tiện chính. Taxi được tính vào xe hơi. Với cảnh nhiều phương tiện, cần tách từng đối tượng trước khi phân loại. Mô hình luôn chọn trong bảy nhãn nên ảnh ngoài phạm vi vẫn có thể nhận điểm cao.
 
----
+Theo [benchmark CPU](../models/efficientnet_b0/onnx_benchmark.json), với batch 1, 10 lần làm nóng và 100 lần đo, ONNX FP32 mất 16,45 ms/ảnh so với 69,07 ms của PyTorch FP32. Hai bản trùng Top-1 trên 8/8 ảnh kiểm tra. Phép đo này chỉ phản ánh thời gian suy luận trên máy đo. Bản INT8 chỉ khớp 3/8 ảnh và mất 80,11 ms nên bị loại.
 
-## 5. Hạn chế & Hướng phát triển
-
-1. **Bổ sung dữ liệu `fire_truck`:** Hiện `fire_truck` mới có `905` ảnh; cần thu thập thêm ~700–900 ảnh đa dạng góc chụp để nâng `fire_truck` và `truck` vượt ngưỡng `92%` F1.
-2. **Tích hợp Object Detection:** Kết hợp `models/detection/yolov5s.pt` làm bước tiền xử lý cắt vùng phương tiện (crop bounding box) trước khi phân loại để xử lý ảnh giao thông có nhiều xe hoặc nền phức tạp.
-3. **Tối ưu suy luận:** Chuyển đổi `EfficientNet-B0` sang ONNX / TensorRT (FP16) cho bài toán phân loại thời gian thực trên luồng camera giao thông.
+Các kết quả phản ánh một lần chạy cho mỗi cấu hình. Muốn đánh giá độ ổn định, cần lặp lại trên nhiều seed với cùng tập chia và cố định phiên bản mã nguồn. Ưu tiên thu thập thêm xe cứu hỏa ở các góc chụp khác nhau và kiểm thử độc lập trên ảnh đường phố.

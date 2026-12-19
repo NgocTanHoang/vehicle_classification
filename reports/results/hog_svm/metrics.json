@@ -1,0 +1,141 @@
+{
+  "model_name": "hog_svm",
+  "best_epoch": null,
+  "best_val_macro_f1": 0.5452,
+  "best_C": 0.005,
+  "hog_config": {
+    "img_size": [
+      64,
+      64
+    ],
+    "orientations": 9,
+    "pixels_per_cell": [
+      8,
+      8
+    ],
+    "cells_per_block": [
+      2,
+      2
+    ]
+  },
+  "test_loss": null,
+  "test_metrics": {
+    "accuracy": 0.5427,
+    "macro_f1": 0.5216,
+    "macro_precision": 0.5201,
+    "macro_recall": 0.5303,
+    "per_class": {
+      "ambulance": {
+        "precision": 0.5672,
+        "recall": 0.563,
+        "f1": 0.5651,
+        "support": 270
+      },
+      "bicycle": {
+        "precision": 0.5797,
+        "recall": 0.5926,
+        "f1": 0.5861,
+        "support": 270
+      },
+      "bus": {
+        "precision": 0.5654,
+        "recall": 0.6407,
+        "f1": 0.6007,
+        "support": 270
+      },
+      "car": {
+        "precision": 0.6642,
+        "recall": 0.6741,
+        "f1": 0.6691,
+        "support": 270
+      },
+      "fire_truck": {
+        "precision": 0.2857,
+        "recall": 0.3676,
+        "f1": 0.3215,
+        "support": 136
+      },
+      "motorcycle": {
+        "precision": 0.5938,
+        "recall": 0.6333,
+        "f1": 0.6129,
+        "support": 270
+      },
+      "truck": {
+        "precision": 0.3846,
+        "recall": 0.2407,
+        "f1": 0.2961,
+        "support": 270
+      }
+    },
+    "confusion_matrix": [
+      [
+        152,
+        13,
+        25,
+        12,
+        36,
+        6,
+        26
+      ],
+      [
+        8,
+        160,
+        4,
+        10,
+        11,
+        66,
+        11
+      ],
+      [
+        17,
+        5,
+        173,
+        11,
+        32,
+        7,
+        25
+      ],
+      [
+        20,
+        11,
+        20,
+        182,
+        8,
+        15,
+        14
+      ],
+      [
+        24,
+        9,
+        17,
+        7,
+        50,
+        8,
+        21
+      ],
+      [
+        2,
+        62,
+        8,
+        14,
+        6,
+        171,
+        7
+      ],
+      [
+        45,
+        16,
+        59,
+        38,
+        32,
+        15,
+        65
+      ]
+    ]
+  },
+  "artifacts": {
+    "best_model": "D:\\03_Study_And_Courses\\University_Courses_MonHoc\\DL\\Project_CK\\vehicle-image-classification\\models\\hog_svm\\hog_svm_pipeline.joblib",
+    "metrics": "D:\\03_Study_And_Courses\\University_Courses_MonHoc\\DL\\Project_CK\\vehicle-image-classification\\models\\hog_svm\\metrics.json"
+  }
+}
