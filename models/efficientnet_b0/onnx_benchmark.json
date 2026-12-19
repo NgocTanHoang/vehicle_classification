@@ -14,27 +14,27 @@
   },
   "numerical_verification": {
     "num_samples": 8,
-    "max_abs_diff_logits": 8.583069e-06,
-    "max_abs_diff_probs": 1.67347e-10,
+    "max_abs_diff_logits": 7.033348e-06,
+    "max_abs_diff_probs": 1.164153e-09,
     "top1_matches": 8,
     "top1_match_rate": 1.0
   },
   "cpu_benchmark": {
     "warmup": 10,
     "runs": 100,
-    "pytorch_fp32_ms": 52.0,
-    "onnx_fp32_ms": 13.83,
-    "speedup_vs_pytorch": 3.76
+    "pytorch_fp32_ms": 69.07,
+    "onnx_fp32_ms": 16.45,
+    "speedup_vs_pytorch": 4.2
   },
   "int8_quantization": {
     "kept": false,
-    "reason": "top1_match_rate=0.125, int8_ms=57.89 vs fp32_ms=13.83",
+    "reason": "top1_match_rate=0.375, int8_ms=80.11 vs fp32_ms=16.45",
     "size_mb": 4.17,
-    "int8_ms": 57.89,
+    "int8_ms": 80.11,
     "num_samples": 8,
-    "max_abs_diff_logits": 20.19237,
-    "max_abs_diff_probs": 0.998354,
-    "top1_matches": 1,
-    "top1_match_rate": 0.125
+    "max_abs_diff_logits": 17.66498,
+    "max_abs_diff_probs": 0.9999199,
+    "top1_matches": 3,
+    "top1_match_rate": 0.375
   }
 }
