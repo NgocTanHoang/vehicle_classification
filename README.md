@@ -64,9 +64,33 @@ Evaluated on the held-out Test Set (`N = 1,756`):
 | --------------------------------------- | ---------: | --------: | ---------: | ---------------: | ---------------: | ---------------: | ----------------: | ---------------: |
 | **HOG + LinearSVC** (`C=0.005`) |         — |   0.14 MB |         — |           0.5489 |           55.81% |           0.5370 |            0.3566 |           26.67% |
 | **Custom CNN**                    |    390,695 |   1.50 MB |          8 |           0.5981 |           61.79% |           0.6184 |            0.6351 |           36.67% |
-| **MobileNetV2**                   |  2,232,839 |   8.75 MB |          2 |           0.9171 |           91.40% |           0.9082 |            0.8350 |           80.37% |
-| **EfficientNet-B0** *(Best)*    |  4,016,515 |  15.61 MB |         14 | **0.9455** | **94.59%** | **0.9426** |            0.9030 | **87.78%** |
+| **MobileNetV2**                   |  2,232,839 |   8.75 MB |          9 |           0.9254 |           92.88% |           0.9251 |            0.8806 |     **88.89%** |
+| **EfficientNet-B0** *(Best)*    |  4,016,515 |  15.61 MB |         11 | **0.9386** | **94.13%** | **0.9388** |            0.9051 |           88.15% |
 | **ViT-B/16**                      | 85,804,039 | 327.37 MB |         11 |           0.9293 |           92.48% |           0.9228 |  **0.9064** |           80.00% |
+
+### Anti-Shortcut Audit & 3-Milestone Comparison
+
+To eliminate resolution, JPEG compression, and letterbox-bar shortcuts across data sources, all `11,705` images were standardized to **Direct Resize `256×256` (`BICUBIC`, JPEG `Q=70`, `subsampling=2`)** with `RandomResizedCrop(224, ratio=(0.55, 1.80))`, `RandomJPEGCompression(40..95)`, and `RandomBlurOrDownscale` during training:
+
+| Dataset Stage | Metadata-only 5-fold CV (LogReg / RF) | Border-only 5-fold CV (LogReg / RF) | Letterboxed Images |
+|---|---:|---:|---:|
+| `raw + external` (`14,030` orig) | 47.36% / 37.66% | — | — |
+| `processed` Before Fix (short side 256, `Q=92`) | 35.88% / 28.25% | — | — |
+| `processed` Letterbox (`256×256`, `Q=80`) | 20.57% / 16.89% | 22.30% / 21.90% | 1,458 |
+| **`processed` Direct Resize (`256×256`, `Q=70`)** | **20.47% / 17.01%** | **15.38% / 15.38%** *(majority const.)* | **0 / 11,705** |
+
+*(Random baseline for 7 classes = `14.29%`.)*
+
+| Model | Milestone | Test Accuracy | Test Macro F1 | `car` F1 | `truck` Recall | `fire_truck` F1 |
+|---|---|---:|---:|---:|---:|---:|
+| **MobileNetV2** | Before Fix | 91.40% | 0.9082 | **0.9151** | 80.37% | 0.8350 |
+| **MobileNetV2** | Letterbox (`v5`) | 91.29% | 0.9066 | 0.8944 | 81.48% | 0.8203 |
+| **MobileNetV2** | **Direct Resize (`v6`)** | **92.88%** | **0.9251** | 0.8959 | **88.89%** | **0.8806** |
+| **EfficientNet-B0** | Before Fix | **94.59%** | **0.9426** | 0.9222 | 87.78% | 0.9030 |
+| **EfficientNet-B0** | Letterbox (`v2`) | 94.48% | 0.9397 | **0.9279** | **88.52%** | 0.8769 |
+| **EfficientNet-B0** | **Direct Resize (`v3`)** | 94.13% | 0.9388 | 0.9132 | 88.15% | **0.9051** |
+
+> **Scope note:** The classifier is optimized for **single-vehicle images**. Crowded multi-vehicle street scenes should pass through an upstream object detector (e.g., YOLOv5) before classification.
 
 ---
 
@@ -76,10 +100,10 @@ Single-image (`batch_size = 1`, `224×224`) CPU inference benchmark for `Efficie
 
 | Format | File Size | Mean Latency (ms/img) | Speedup vs PyTorch | Numerical Parity (`8/8` samples) |
 |---|---:|---:|---:|---|
-| **PyTorch FP32** (`best_model.pth`) | 15.61 MB | 52.00 ms | 1.00× | Baseline |
-| **ONNX Runtime FP32** (`model.onnx`, opset 17) | 15.31 MB | **13.83 ms** | **3.76×** | `max_abs_diff` logits `8.58e-06`, probs `1.67e-10`, Top-1 match **8/8 (100%)** |
+| **PyTorch FP32** (`best_model.pth`) | 15.61 MB | 69.07 ms | 1.00× | Baseline |
+| **ONNX Runtime FP32** (`model.onnx`, opset 17) | 15.31 MB | **16.45 ms** | **4.20×** | `max_abs_diff` logits `7.03e-06`, probs `1.16e-09`, Top-1 match **8/8 (100%)** |
 
-*(Dynamic INT8 quantization was also evaluated but discarded because CPU dynamic Conv quantization degraded top-1 accuracy and ran slower than FP32 at `57.89 ms/img`.)*
+*(Dynamic INT8 quantization was also evaluated but discarded because CPU dynamic Conv quantization degraded top-1 accuracy and ran slower than FP32 at `80.11 ms/img`.)*
 
 ---
 
