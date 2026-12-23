@@ -1,7 +1,8 @@
-# Python 3.11 | Streamlit and inference
+# Python 3.11 | Streamlit and inference (CPU-only PyTorch)
+--extra-index-url https://download.pytorch.org/whl/cpu
 streamlit>=1.56,<1.57
-torch==2.13.0
-torchvision==0.28.0
+torch==2.13.0+cpu
+torchvision==0.28.0+cpu
 timm>=1.0,<1.1
 Pillow>=10.4,<13
 numpy>=1.26,<2.3
