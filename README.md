@@ -2,7 +2,7 @@
 
 An end-to-end computer vision pipeline for road vehicle classification across **7 canonical classes** (`ambulance`, `bicycle`, `bus`, `car`, `fire_truck`, `motorcycle`, `truck`).
 
-**[Try the live demo](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/)** · [Technical report (Vietnamese)](reports/final_report.md) · [Kaggle run details](reports/kaggle_runs.md) · [Metrics CSV](reports/model_comparison.csv)
+**[Try the live demo](https://vehicleclassification-dmejxgnf8jb2vfamfzeqvy.streamlit.app/)** · [Technical report (Vietnamese)](reports/final_report.md) · [Kaggle run details](reports/kaggle_runs.md) · [Metrics CSV](reports/model_comparison.csv)
 
 EfficientNet-B0 correctly classified **1,653 of 1,756** test images. MobileNetV2 made 22 more errors but uses only 8.75 MB of weights. For a quick comparison, try the same image from [the sample gallery](app/sample_images/) with both models. The app shows the top three scores and an optional Grad-CAM overlay. A score describes one prediction, while test accuracy summarizes the full test set.
 
@@ -210,7 +210,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Use Python 3.11. The requirements cover Streamlit, inference and notebook 08. For local ViT inference, place the matching weights in `models/vit/best_model.pth`. For notebooks 01–03, also install `scikit-image imagehash joblib`. To run the optional ONNX export benchmark, install `onnx onnxruntime`.
+Use Python 3.11 (recommended for local reproduction; `requirements.txt` also supports Python 3.11–3.14 with CPU-only PyTorch wheels). The requirements cover Streamlit, inference and notebook 08. For local ViT inference, place the matching weights in `models/vit/best_model.pth`. For notebooks 01–03, also install `scikit-image imagehash joblib`. To run the optional ONNX export benchmark, install `onnx onnxruntime`.
 
 To rebuild the benchmark CSV, five evaluation charts and four dataset charts without downloading images or weights, run the following from the repository root. The script uses the existing CSV for model sizes and parameter counts, validates the archived test counts and scores, then replaces the generated files.
 
@@ -235,10 +235,11 @@ python -m streamlit run app/streamlit_app.py
 
 ### 4. Deploy on Streamlit Community Cloud
 
-Live application on [Streamlit Community Cloud](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/).
+Live application on [Streamlit Community Cloud](https://vehicleclassification-dmejxgnf8jb2vfamfzeqvy.streamlit.app/).
 
 - Connect this repository on [Streamlit Community Cloud](https://share.streamlit.io/).
 - Set **Main file path** to `app/streamlit_app.py`.
+- `requirements.txt` pins CPU-only PyTorch wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`) and prebuilt `numpy`/`opencv-python-headless` wheels for clean deployment on Streamlit Cloud (Python 3.11–3.14).
 - The deployed app automatically loads `EfficientNet-B0` (`15.61 MB`) and `MobileNetV2` (`8.75 MB`) directly from the repo (`ViT-B/16` is excluded due to GitHub's 100 MB file-size limit).
 
 ---

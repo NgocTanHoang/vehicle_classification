@@ -1,6 +1,6 @@
 # Báo cáo Kỹ thuật: Phân loại Phương tiện Giao thông Đường bộ (7 Lớp)
 
-[Streamlit Community Cloud](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/) · [Chi tiết hai phiên Kaggle](kaggle_runs.md) · [Bảng số liệu](model_comparison.csv)
+[Streamlit Community Cloud](https://vehicleclassification-dmejxgnf8jb2vfamfzeqvy.streamlit.app/) · [Chi tiết hai phiên Kaggle](kaggle_runs.md) · [Bảng số liệu](model_comparison.csv)
 
 **Kết quả ngày 19/12/2026.** EfficientNet-B0 dự đoán đúng 1.653/1.756 ảnh (94,13%). MobileNetV2 nhẹ hơn 6,86 MB và dự đoán sai nhiều hơn 22 ảnh. Cả hai mô hình đều có trọng số trong repository.
 

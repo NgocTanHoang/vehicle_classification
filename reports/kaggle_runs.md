@@ -1,6 +1,6 @@
 # Nhật ký Kaggle · 19/12/2026
 
-[Demo Streamlit](https://vehicleclassification-598brhileqdzbptcfyfrb5.streamlit.app/) · [Báo cáo kỹ thuật](final_report.md) · [So sánh năm mô hình](model_comparison.csv)
+[Demo Streamlit](https://vehicleclassification-dmejxgnf8jb2vfamfzeqvy.streamlit.app/) · [Báo cáo kỹ thuật](final_report.md) · [So sánh năm mô hình](model_comparison.csv)
 
 Kaggle trả về **COMPLETE** cho cả hai notebook. Log ghi nhận GPU Tesla T4 và early stopping sau năm epoch liên tiếp không cải thiện Macro F1 trên validation. Không có lệnh huỷ, khởi chạy lại hay cập nhật notebook trong lần kiểm tra này. Thời gian dưới đây tính đến dòng cuối của log, bao gồm cả bước xuất notebook.
 
