@@ -222,7 +222,7 @@ def run_efficientnet_test_inference_and_gradcam(
         fontsize=13,
         y=1.01,
     )
-    fig.tight_layout()
+    fig.tight_layout(h_pad=3.5)
     fig.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return save_path

@@ -1,7 +1,16 @@
-streamlit
-torch
-torchvision
-pillow
-numpy
-matplotlib
-opencv-python-headless
+# Python 3.11 | Streamlit and inference
+streamlit>=1.56,<1.57
+torch==2.13.0
+torchvision==0.28.0
+timm>=1.0,<1.1
+Pillow>=10.4,<13
+numpy>=1.26,<2.3
+matplotlib>=3.8,<3.11
+opencv-python-headless>=4.10,<4.13
+
+# Notebook 08 and evaluation plots
+pandas>=2.2,<3.1
+seaborn>=0.13.2,<0.14
+scikit-learn>=1.5,<1.9
+ipykernel>=6.29,<8
+nbconvert>=7.16,<8

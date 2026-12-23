@@ -10,7 +10,7 @@ EfficientNet-B0 correctly classified **1,653 of 1,756** test images. MobileNetV2
 
 ### Key Engineering Highlights
 
-- **Data Audit & Zero Leakage:** Removed **2,611** offline `aug_*` files before splitting, filtered **198** non-image XMLs, and removed **77** exact MD5 + **288** perceptual-hash (pHash) duplicates across all sources (`0` MD5 overlap between `train`, `val`, and `test`).
+- **Data audit and duplicate checks:** Removed **2,611** offline `aug_*` files before splitting, filtered **198** non-image XMLs, and removed **77** exact MD5 + **288** perceptual-hash (pHash) duplicates across all sources (`0` MD5 overlap between `train`, `val`, and `test`).
 - **Taxonomy Consolidation:** Merged `taxi` into `car` (`157` original taxi images preserved inside `car` during undersampling so the model still recognizes taxis as cars).
 - **Targeted Data Enrichment:** Supplemented underrepresented classes from **Open Images V7** (`+700` `bicycle`, `+500` `truck`, `+191` `fire_truck`), then handled the remaining mild imbalance on `fire_truck` (`905` images vs `1,800`) via inverse-frequency `class_weights` (`1.849` in `CrossEntropyLoss`) and on-the-fly augmentation.
 - **Reproducible Training & Evaluation:** Trained 4 PyTorch models on **Kaggle GPU Tesla T4** with `torch.amp` mixed precision, `AdamW`, `CosineAnnealingLR`, and `EarlyStopping` on validation Macro F1, benchmarked against a classical **HOG + LinearSVC** baseline.
@@ -34,6 +34,16 @@ Classical ML Baseline (03)      PyTorch DL on Kaggle T4 (04–07)
 ---
 
 ## Dataset Summary
+
+### Source mix and cleaning
+
+Bus, car and motorcycle images each came from a single source. Color shows the source share within each class, while the numbers count original images.
+
+![Images per class and source](reports/figures/data_source_heatmap.png)
+
+Deduplication reduced 14,030 original images to 13,665. Capping each class at 1,800 retained 11,705 images, including all 905 remaining fire trucks.
+
+![Original, deduplicated and final counts](reports/figures/dataset_cleaning_summary.png)
 
 ### Cleaning & Deduplication (`data/metadata/cleaning_summary.csv`)
 
@@ -86,7 +96,7 @@ Both jobs completed on Tesla T4. Custom CNN v5 peaked at epoch 5 of 10. ViT-B/16
 
 ### Anti-Shortcut Audit & 3-Milestone Comparison
 
-To eliminate resolution, JPEG compression, and letterbox-bar shortcuts across data sources, all `11,705` images were standardized to **Direct Resize `256×256` (`BICUBIC`, JPEG `Q=70`, `subsampling=2`)** with `RandomResizedCrop(224, ratio=(0.55, 1.80))`, `RandomJPEGCompression(40..95)`, and `RandomBlurOrDownscale` during training:
+To reduce the risk of resolution, JPEG compression, and letterbox-bar shortcuts across data sources, all `11,705` images were standardized to **Direct Resize `256×256` (`BICUBIC`, JPEG `Q=70`, `subsampling=2`)** with `RandomResizedCrop(224, ratio=(0.55, 1.80))`, `RandomJPEGCompression(40..95)`, and `RandomBlurOrDownscale` during training:
 
 | Dataset Stage | Metadata-only 5-fold CV (LogReg / RF) | Border-only 5-fold CV (LogReg / RF) | Letterboxed Images |
 |---|---:|---:|---:|
@@ -95,7 +105,9 @@ To eliminate resolution, JPEG compression, and letterbox-bar shortcuts across da
 | `processed` Letterbox (`256×256`, `Q=80`) | 20.57% / 16.89% | 22.30% / 21.90% | 1,458 |
 | **`processed` Direct Resize (`256×256`, `Q=70`)** | **20.47% / 17.01%** | **15.38% / 15.38%** *(majority const.)* | **0 / 11,705** |
 
-*(Random baseline for 7 classes = `14.29%`.)*
+Border-only accuracy fell to the majority baseline (15.38%) after removing padding. Metadata still carried some class information. See the [audit findings](reports/audit/final_audit_conclusion.md).
+
+![Five-fold CV of metadata and border features against uniform random guessing](reports/figures/shortcut_cv_comparison.png)
 
 | Model | Milestone | Test Accuracy | Test Macro F1 | `car` F1 | `truck` Recall | `fire_truck` F1 |
 |---|---|---:|---:|---:|---:|---:|
@@ -198,16 +210,19 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-The app dependencies cover the two bundled CNNs. For local ViT inference, install `timm` and place the corresponding weights in `models/vit/best_model.pth`. For audit, training and evaluation notebooks, also install `jupyter pandas scikit-learn scikit-image imagehash joblib timm`.
+Use Python 3.11. The requirements cover Streamlit, inference and notebook 08. For local ViT inference, place the matching weights in `models/vit/best_model.pth`. For notebooks 01–03, also install `scikit-image imagehash joblib`. To run the optional ONNX export benchmark, install `onnx onnxruntime`.
 
-To rebuild the benchmark CSV and five charts without downloading images or weights, run the following from the repository root. The script uses the existing CSV for model sizes and parameter counts, validates the archived test counts and scores, then replaces the generated files.
+To rebuild the benchmark CSV, five evaluation charts and four dataset charts without downloading images or weights, run the following from the repository root. The script uses the existing CSV for model sizes and parameter counts, validates the archived test counts and scores, then replaces the generated files.
 
 ```bash
 python -m pip install numpy matplotlib
 python reports/build_figures.py
+python reports/build_eda.py
 ```
 
 ### 2. Run Notebooks / Training
+
+Run `jupyter nbconvert --execute --inplace --to notebook --ExecutePreprocessor.timeout=900 notebooks/08_model_evaluation.ipynb` with the processed test images and [local model outputs](reports/kaggle_runs.md) available. Use the offline scripts above for a fresh clone without those files.
 
 - **Local preprocessing & evaluation:** run `notebooks/02_data_preprocessing.ipynb`, `03_ml_baseline_hog_svm.ipynb`, and `08_model_evaluation.ipynb`.
 - **Kaggle GPU T4 training:** attach [the processed dataset](https://www.kaggle.com/datasets/ngctnhong/vehicle-7cls-processed) to notebooks 04–07. The current metadata targets **ViT only**. Match the notebook ID and code file before submitting another model. See [the reproduction guide](reports/kaggle_runs.md).

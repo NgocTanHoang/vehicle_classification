@@ -133,12 +133,12 @@ def main() -> None:
     if show_gradcam and overlay is not None:
         col1, col2 = st.columns(2)
         with col1:
-            st.image(pil_image, caption="Input Image", use_container_width=True)
+            st.image(pil_image, caption="Input Image", width="stretch")
         with col2:
             st.image(
                 overlay,
                 caption=f"Grad-CAM ({preds[0]['label']})",
-                use_container_width=True,
+                width="stretch",
             )
     else:
         st.image(pil_image, caption="Input Image", width=420)
